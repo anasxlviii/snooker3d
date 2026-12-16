@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Brawl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17150e);--ink:light-dark(#1b1b1b,#f6f1de);--card:light-dark(#fffdf5,#25221a);--line:light-dark(#1b1b1b,#4a4434);--acc:#2d5bff;--acc2:light-dark(#2d5bff,#7b98ff);--ok:#14a05a;--bad:#e2402c;--mute:light-dark(#5a5340,#b3ab92);--hl:light-dark(#ffd23f,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 18px;min-height:48px;font-weight:700;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--acc);color:#fff;border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;max-width:880px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.pill{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:99px;padding:4px 12px;background:var(--card)}
+main{max-width:880px;margin:0 auto;padding:0 16px 40px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px}}
+.hero h1{font-size:clamp(38px,7vw,56px)}
+.hero p{color:var(--mute);margin:10px 0 18px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input{width:100%;font-size:18px;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px}
+</style>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6h9a4 4 0 1 1 6 0h9v9a4 4 0 1 0 0 6v13h-9a4 4 0 1 0-6 0H8V21a4 4 0 1 1 0-6z" fill="#2d5bff" stroke="currentColor" stroke-width="2.5"/></svg>Brain Brawl</div>
+  <span class="pill" id="status">Offline</span>
+</header>
+<main id="app">
+  <section class="box hero">
+    <div>
+      <h1>Brain teasers, head to head</h1>
+      <p>Loading the game…</p>
+    </div>
+  </section>
+</main>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.players{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.players li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;border:2px solid var(--line)}
+.you{font-size:12px;font-weight:700;background:var(--hl);color:#1b1b1b;border-radius:99px;padding:1px 8px;border:2px solid var(--line)}
+.pts{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+.cat{display:inline-block;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border-radius:99px;padding:3px 12px;border:2px solid var(--line)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qtext{font-size:clamp(22px,4.2vw,32px);font-weight:700;line-height:1.2;margin:16px 0 18px}
+.bar{height:14px;border:3px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.bar i{display:block;height:100%;background:var(--acc);width:100%}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:18px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opts button{text-align:left;font-size:18px;display:flex;gap:12px;align-items:center;min-height:64px}
+.opts b{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff;border:2px solid var(--line)}
+.opts button.sel{outline:4px solid var(--acc);outline-offset:2px}
+.opts button:disabled{opacity:1}.opts button:disabled:not(.right):not(.wrong):not(.sel){opacity:.55}
+.opts button.right{background:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad);color:#fff}
+.why{margin-top:16px;padding:14px 16px;border-radius:16px;border:2px dashed var(--line);font-size:17px}
+.big{font-size:clamp(26px,5vw,40px);font-weight:800}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:20px 0}
+.podium div{flex:1;max-width:160px;text-align:center;font-weight:700}
+.podium .st{border:3px solid var(--line);border-radius:14px 14px 0 0;display:grid;place-items:center;font-size:28px;font-weight:800;color:#1b1b1b}
+.podium .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--mute);font-size:15px}
+</style>
+
+<script src="peerjs.min.js"></script>
+<script>
+{
+const P=[
+{c:"Pattern",q:"2, 6, 12, 20, 30, … what comes next?",o:["40","42","44","36"],a:1,w:"Each term is n × (n+1): 1×2, 2×3, 3×4… so 6×7 = 42."},
+{c:"Logic",q:"A bat and a ball cost €1.10 together. The bat costs €1 more than the ball. How much is the ball?",o:["10 cents","5 cents","1 cent","15 cents"],a:1,w:"Ball = 5c, bat = €1.05. Together €1.10, and the bat is exactly €1 more."},
+{c:"Logic",q:"5 machines make 5 widgets in 5 minutes. How long do 100 machines take to make 100 widgets?",o:["100 minutes","20 minutes","5 minutes","1 minute"],a:2,w:"Each machine makes one widget in 5 minutes, so 100 machines make 100 in 5 minutes."},
+{c:"Logic",q:"A patch of lily pads doubles in size every day. It covers the lake on day 48. On which day did it cover half the lake?",o:["Day 24","Day 47","Day 36","Day 46"],a:1,w:"It doubles daily, so the day before it's full, it was half full: day 47."},
+{c:"Riddle",q:"What has keys but can't open a single lock?",o:["A map","A piano","A prison","A diary"],a:1,w:"A piano has (piano) keys, but no locks."},
+{c:"Pattern",q:"1, 1, 2, 3, 5, 8, … what's next?",o:["11","12","13","16"],a:2,w:"Fibonacci: each number is the sum of the two before it. 5 + 8 = 13."},
+{c:"Logic",q:"In a race, you overtake the person in 2nd place. What place are you in now?",o:["1st","2nd","3rd","Can't tell"],a:1,w:"You took their spot, so you're 2nd. The leader is still ahead."},
+{c:"Trick",q:"How many months of the year have 28 days?",o:["1","2","6","12"],a:3,w:"Every month has at least 28 days, so all 12 do."},
+{c:"Riddle",q:"Mary's father has five daughters: Nana, Nene, Nini, Nono. What's the fifth daughter's name?",o:["Nunu","Nina","Mary","Nana"],a:2,w:"It's Mary's father, so Mary is the fifth daughter."},
+{c:"Riddle",q:"The more of them you take, the more you leave behind. What are they?",o:["Photos","Footsteps","Breaths","Coins"],a:1,w:"Every step you take leaves a footstep behind."},
+{c:"Pattern",q:"3, 9, 27, 81, … what's next?",o:["162","243","108","729"],a:1,w:"Multiply by 3 each time: 81 × 3 = 243."},
+{c:"Trick",q:"Which is heavier: a kilo of feathers or a kilo of bricks?",o:["Feathers","Bricks","They weigh the same","Depends on gravity"],a:2,w:"A kilo is a kilo. They weigh the same."},
+{c:"Trick",q:"A farmer has 17 sheep. All but 9 run away. How many are left?",o:["8","9","17","0"],a:1,w:"\"All but 9\" ran away, so 9 stayed."},
+{c:"Pattern",q:"O, T, T, F, F, S, S, … which letter is next?",o:["S","N","E","T"],a:2,w:"First letters of One, Two, Three… Seven, so next is Eight: E."},
+{c:"Pattern",q:"J, F, M, A, M, J, J, … which letter is next?",o:["S","J","A","O"],a:2,w:"First letters of the months. After July comes August: A."},
+{c:"Logic",q:"3 cats catch 3 mice in 3 minutes. How many cats catch 100 mice in 100 minutes?",o:["100","33","3","1"],a:2,w:"Three cats catch one mouse per minute between them, so in 100 minutes they catch 100."},
+{c:"Trick",q:"Divide 30 by a half, then add 10. What do you get?",o:["25","40","70","50"],a:2,w:"Dividing by ½ doubles it: 30 ÷ ½ = 60, plus 10 = 70."},
+{c:"Trick",q:"How many times can you subtract 5 from 25?",o:["5 times","Once","4 times","Forever"],a:1,w:"Once. After that you're subtracting 5 from 20, not from 25."},
+{c:"Numbers",q:"A clock shows 3:15. What's the angle between the hands?",o:["0°","7.5°","15°","30°"],a:1,w:"The hour hand has moved a quarter of the way to 4 (7.5°) while the minute hand sits on the 3."},
+{c:"Pattern",q:"1, 4, 9, 16, 25, … what's next?",o:["30","36","35","49"],a:1,w:"Square numbers: 6 × 6 = 36."},
+{c:"Pattern",q:"2, 3, 5, 7, 11, … what's next?",o:["12","13","15","14"],a:1,w:"Prime numbers. The next prime after 11 is 13."},
+{c:"Odd one out",q:"Which is the odd one out?",o:["Apple","Banana","Carrot","Cherry"],a:2,w:"A carrot is a vegetable; the rest are fruits."},
+{c:"Riddle",q:"What gets wetter the more it dries?",o:["A sponge","A towel","Rain","A river"],a:1,w:"A towel gets wetter as it dries you."},
+{c:"Logic",q:"You're given 3 pills: take one every half hour. How long until they're all gone?",o:["1.5 hours","1 hour","2 hours","30 minutes"],a:1,w:"Take one now, one at 30 min, one at 60 min. Done in 1 hour."},
+{c:"Riddle",q:"If you have it, you want to share it. If you share it, you no longer have it. What is it?",o:["Money","A secret","Cake","Love"],a:1,w:"Once you share a secret, it isn't a secret any more."},
+{c:"Numbers",q:"What is half of 2 + 2?",o:["2","3","4","1"],a:1,w:"Order of operations: half of 2 is 1, then 1 + 2 = 3."},
+{c:"Pattern",q:"1, 11, 21, 1211, 111221, … what's next?",o:["312211","1112221","122111","211211"],a:0,w:"Look-and-say: read the last one aloud. \"Three 1s, two 2s, one 1\" = 312211."},
+{c:"Trick",q:"An electric train heads north at 100 km/h. The wind blows west. Which way does the smoke go?",o:["North","West","North-west","There's no smoke"],a:3,w:"Electric trains don't make smoke."},
+{c:"Logic",q:"Tom is taller than Ana. Ana is taller than Leo. Who is shortest?",o:["Tom","Ana","Leo","Can't tell"],a:2,w:"Tom > Ana > Leo, so Leo is shortest."},
+{c:"Pattern",q:"8, 4, 12, 6, 18, 9, … what's next?",o:["27","3","18","36"],a:0,w:"Alternate ÷2 and ×3: 9 × 3 = 27."},
+{c:"Words",q:"Which word is an anagram of LISTEN?",o:["STOLEN","SILENT","LISTED","LENTILS"],a:1,w:"SILENT uses exactly the same six letters as LISTEN."},
+{c:"Riddle",q:"What has a neck but no head?",o:["A guitar","A bottle","A giraffe","A shirt"],a:1,w:"A bottle has a neck and no head. (A giraffe has both; a guitar has a headstock.)"},
+{c:"Logic",q:"The day before yesterday was Monday. What's the day after tomorrow?",o:["Thursday","Friday","Saturday","Wednesday"],a:1,w:"Today is Wednesday, so the day after tomorrow is Friday."},
+{c:"Logic",q:"A snail is at the bottom of a 10 m well. It climbs 3 m each day and slips 2 m each night. On which day does it get out?",o:["Day 10","Day 8","Day 7","Day 5"],a:1,w:"After 7 days it's at 7 m. On day 8 it climbs 3 m to the top before it can slip."},
+{c:"Pattern",q:"100, 50, 25, 12.5, … what's next?",o:["6","6.5","6.25","5"],a:2,w:"Halve each time: 12.5 ÷ 2 = 6.25."},
+{c:"Trick",q:"A rooster lays an egg on a sloped roof. Which way does it roll?",o:["Left","Right","Down the steeper side","Roosters don't lay eggs"],a:3,w:"Roosters are male. No egg."},
+{c:"Logic",q:"Two fathers and two sons catch 3 fish and each gets exactly one. How?",o:["One fish was shared","They're grandfather, father and son","One didn't eat","It's impossible"],a:1,w:"Three people: the grandfather and father are fathers; the father and son are sons."},
+{c:"Numbers",q:"A fair coin lands heads 5 times in a row. Chance of heads on the next flip?",o:["Less than 50%","50%","More than 50%","1 in 64"],a:1,w:"Each flip is independent. Still 50%."},
+{c:"Numbers",q:"What is 15% of 80?",o:["10","12","15","8"],a:1,w:"10% is 8 and 5% is 4, so 15% is 12."},
+{c:"Pattern",q:"Z, X, V, T, … which letter is next?",o:["S","R","Q","P"],a:1,w:"Going backwards, skipping one letter each time: T, (S), R."},
+{c:"Odd one out",q:"Which shape has the most sides?",o:["Hexagon","Pentagon","Octagon","Heptagon"],a:2,w:"Octagon 8, heptagon 7, hexagon 6, pentagon 5."},
+{c:"Riddle",q:"I'm tall when I'm young and short when I'm old. What am I?",o:["A tree","A candle","A shadow","A pencil"],a:1,w:"A candle burns down as it gets older."},
+{c:"Numbers",q:"If 4 people shake hands with each other once, how many handshakes is that?",o:["4","6","8","12"],a:1,w:"Each pair shakes once: 4 × 3 ÷ 2 = 6."},
+{c:"Logic",q:"A box has 10 red and 10 blue socks. In the dark, how many must you take to be sure of a matching pair?",o:["2","3","11","20"],a:1,w:"With only two colours, the third sock must match one of the first two."}
+];
+const ROUNDS=8,Q_MS=20000,R_MS=6000,PREFIX="brainbrawl-v1-";
+const COLORS=["#2d5bff","#e2402c","#14a05a","#ff8a00","#8a3ffc","#00a3b4","#d62f86","#5c6b00"];
+const LET=["A","B","C","D"],LCOL=["#2d5bff","#e2402c","#14a05a","#ff8a00"];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const clean=s=>String(s??"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,16)||"Player";
+
+let mode=null;            // null (not joined) | "host" | "guest"
+let busy=false,errMsg="",netNote="";
+let peer=null,conn=null;  // guest: conn to host
+const conns=new Map();    // host: peerId -> DataConnection
+let myId="host";
+let S={players:[],g:null};// host-authoritative state (guests receive copies)
+let name="",code="";
+let hs=0;                 // host: local time current phase began
+let lk="",lt0=0,pick=null;
+try{name=localStorage.getItem("bb-name")||""}catch(e){}
+code=Math.random().toString(36).slice(2,6).toUpperCase();
+try{const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g,"");if(h)code=h}catch(e){}
+
+// ---------- host side ----------
+function broadcast(){
+  const msg={t:"state",S};
+  for(const c of conns.values()){try{if(c.open)c.send(msg)}catch(e){}}
+  render();
+}
+function hostPlayer(id){return S.players.find(p=>p.id===id)}
+function hostHandle(id,d){
+  if(!d||typeof d!=="object")return;
+  if(d.t==="hello"){
+    let p=hostPlayer(id);
+    if(!p){if(S.players.length>=30)return;p={id,n:"",sc:0,aq:null,lp:0,g:null};S.players.push(p)}
+    p.n=clean(d.n);
+    if(S.g&&p.g!==S.g.id){p.g=S.g.id;p.sc=0;p.aq=null;p.lp=0}
+    broadcast();
+  }else if(d.t==="ans"){hostAnswer(id,d.i,d.el)}
+}
+function hostAnswer(id,i,el){
+  const g=S.g,p=hostPlayer(id);
+  if(!g||!p||g.ph!=="q"||!Number.isInteger(i)||i<0||i>3)return;
+  const key=g.id+":"+g.qi;if(p.aq===key)return;
+  const sinceStart=Date.now()-hs;
+  el=Number.isFinite(el)?Math.max(0,Math.min(el,sinceStart+1500)):sinceStart;
+  if(el>Q_MS+1500)return;
+  const ok=i===P[g.o[g.qi]].a;
+  const pts=ok?500+Math.round(500*Math.max(0,1-el/Q_MS)):0;
+  p.aq=key;p.sc+=pts;p.lp=pts;
+  broadcast();
+}
+function startGame(){
+  if(mode!=="host")return;
+  const idx=[...P.keys()];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const id=Date.now().toString(36);
+  S.g={id,o:idx.slice(0,ROUNDS),qi:0,ph:"q"};
+  for(const p of S.players){p.g=id;p.sc=0;p.aq=null;p.lp=0}
+  hs=Date.now();broadcast();
+}
+function hostTick(){
+  const g=S.g;if(!g)return;
+  const now=Date.now(),el=now-hs,key=g.id+":"+g.qi;
+  const all=S.players.length>0&&S.players.every(p=>p.aq===key);
+  if(g.ph==="q"&&(el>Q_MS+800||(all&&el>1200))){g.ph="r";hs=now;broadcast()}
+  else if(g.ph==="r"&&el>R_MS){if(g.qi+1<g.o.length){g.qi++;g.ph="q"}else g.ph="end";hs=now;broadcast()}
+}
+
+// ---------- networking ----------
+function newPeer(id){
+  return new Promise((res,rej)=>{
+    if(typeof Peer!=="function")return rej(new Error("nolib"));
+    const pr=id?new Peer(id):new Peer();
+    const t=setTimeout(()=>{rej(new Error("timeout"));try{pr.destroy()}catch(e){}},12000);
+    pr.on("open",()=>{clearTimeout(t);res(pr)});
+    pr.on("error",e=>{clearTimeout(t);rej(e)});
+  });
+}
+async function host(){
+  busy=true;errMsg="";last="";render();
+  S={players:[{id:"host",n:clean(name),sc:0,aq:null,lp:0,g:null}],g:null};myId="host";
+  try{
+    peer=await newPeer(PREFIX+code);
+    netNote="";
+    peer.on("connection",c=>{
+      c.on("open",()=>{conns.set(c.peer,c);try{c.send({t:"state",S})}catch(e){}});
+      c.on("data",d=>hostHandle(c.peer,d));
+      const drop=()=>{conns.delete(c.peer);S.players=S.players.filter(p=>p.id!==c.peer);broadcast()};
+      c.on("close",drop);c.on("error",drop);
+    });
+    peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+  }catch(e){
+    if(e&&e.type==="unavailable-id"){busy=false;errMsg="Room "+code+" is already taken. Join it, or pick another code.";last="";render();return}
+    peer=null;netNote="Couldn't reach the matchmaking server, so this is a solo game.";
+  }
+  busy=false;mode="host";setHash();last="";render();
+}
+async function join(){
+  busy=true;errMsg="";last="";render();
+  try{
+    peer=await newPeer(null);
+    myId=peer.id;
+    await new Promise((res,rej)=>{
+      const c=peer.connect(PREFIX+code,{reliable:true});
+      const t=setTimeout(()=>rej(new Error("noroom")),10000);
+      peer.on("error",e=>{if(e&&e.type==="peer-unavailable"){clearTimeout(t);rej(new Error("noroom"))}});
+      c.on("open",()=>{clearTimeout(t);conn=c;res()});
+    });
+    conn.on("data",d=>{if(d&&d.t==="state"&&d.S&&Array.isArray(d.S.players)){S=d.S;render()}});
+    conn.on("close",()=>leave("The host left the game."));
+    conn.send({t:"hello",n:clean(name)});
+    mode="guest";setHash();
+  }catch(e){
+    try{peer&&peer.destroy()}catch(_){}peer=null;conn=null;
+    errMsg=e&&e.message==="noroom"?"No game found with code "+code+". Check the code, or host one.":"Couldn't connect. Check your internet and try again.";
+  }
+  busy=false;last="";render();
+}
+function leave(msg){
+  try{conn&&conn.close()}catch(e){}
+  try{peer&&peer.destroy()}catch(e){}
+  peer=null;conn=null;conns.clear();mode=null;S={players:[],g:null};lk="";pick=null;
+  errMsg=msg||"";last="";render();
+}
+function setHash(){try{history.replaceState(null,"","#"+code)}catch(e){}}
+
+// ---------- local play ----------
+function tick(){
+  if(!mode)return;
+  if(mode==="host")hostTick();
+  const g=S.g,now=Date.now();
+  if(g){
+    const key=g.id+":"+g.qi+":"+g.ph;
+    if(key!==lk){if(!lk.startsWith(g.id+":"+g.qi+":"))pick=null;lk=key;lt0=now}
+    const bar=$("tbar");
+    if(bar&&g.ph==="q"){const left=Math.max(0,1-(now-lt0)/Q_MS);bar.style.width=(left*100).toFixed(1)+"%";const t=$("tsec");if(t)t.textContent=Math.ceil(left*Q_MS/1000)+"s"}
+  }else lk="";
+  render();
+}
+function answer(i){
+  const g=S.g;if(!g||g.ph!=="q"||pick!==null)return;
+  const el=Date.now()-lt0;if(el>Q_MS)return;
+  pick=i;
+  if(mode==="host")hostAnswer("host",i,el);
+  else{try{conn.send({t:"ans",i,el})}catch(e){}render()}
+}
+
+// ---------- rendering ----------
+let last="";
+const meP=()=>S.players.find(p=>p.id===myId);
+const colorFor=p=>COLORS[hash(p.id)%COLORS.length];
+const score=p=>Number.isFinite(p.sc)?Math.max(0,Math.round(p.sc)):0;
+function playerList(sorted){
+  const g=S.g;let ps=S.players;
+  if(sorted)ps=[...ps].sort((a,b)=>score(b)-score(a));
+  const qk=g?g.id+":"+g.qi:"",live=g&&g.ph==="q";
+  return `<ul class="players">${ps.map(p=>`<li><span class="av" style="background:${colorFor(p)}">${esc(String(p.n||"?").slice(0,1).toUpperCase())}</span><span>${esc(p.n)}</span>${p.id===myId?'<span class="you">you</span>':""}${p.id==="host"?'<span class="sub">host</span>':""}${live?`<span class="dot" title="${p.aq===qk?"Answered":"Thinking"}" style="margin-left:auto;background:${p.aq===qk?"var(--ok)":"transparent"}"></span>`:""}${sorted?`<span class="pts"${live?' style="margin-left:8px"':""}>${score(p)}</span>`:""}</li>`).join("")}</ul>`;
+}
+function view(){
+  if(!mode) return `
+  <section class="box hero">
+    <div>
+      <h1>Brain teasers, head to head</h1>
+      <p>Riddles, number patterns and logic traps. One person hosts, friends join with the room code, and everyone races through the same puzzles. Right and fast scores up to 1,000 points.</p>
+      <form id="jf">
+        <label for="nm">Your name</label>
+        <input id="nm" maxlength="16" autocomplete="nickname" value="${esc(name)}" placeholder="e.g. Lucía">
+        <label for="cd">Room code</label>
+        <input id="cd" maxlength="8" autocapitalize="characters" value="${esc(code)}">
+        <div class="row"><button class="pri" type="button" id="host" ${busy?"disabled":""}>${busy?"Connecting…":"Host a game"}</button><button type="submit" ${busy?"disabled":""}>Join game</button></div>
+        ${errMsg?`<div class="err">${esc(errMsg)}</div>`:""}
+        <div class="note">Hosting? Send friends this page's link and your room code. No accounts needed.</div>
+      </form>
+    </div>
+    ${art()}
+  </section>`;
+  const g=S.g;
+  if(!g){
+    const link=location.href.split("#")[0]+"#"+code;
+    return `
+  <div class="grid2">
+    <section class="box">
+      <span class="cat">Room ${esc(code)}</span>
+      <h2 style="font-size:clamp(30px,5vw,44px);margin-top:14px">Waiting for the brains</h2>
+      <p class="sub">${netNote?esc(netNote):mode==="host"?"Send this link to your friends. They'll land in your room.":"You're in! Waiting for the host to start."} ${ROUNDS} puzzles, ${Q_MS/1000} seconds each.</p>
+      ${mode==="host"&&!netNote?`<div class="row" style="margin-top:8px"><input id="lnk" readonly value="${esc(link)}" style="flex:1;font-size:15px"><button id="copy">Copy link</button></div>`:""}
+      <div class="row">${mode==="host"?'<button class="pri" id="start">Start game</button>':""}<button id="leave">Leave</button></div>
+    </section>
+    <section class="box"><h3>Players (${S.players.length})</h3>${playerList(false)}</section>
+  </div>`;}
+  const pz=P[g.o[g.qi]];
+  if(!pz)return "";
+  if(g.ph==="end"){
+    const ps=[...S.players].sort((a,b)=>score(b)-score(a));
+    const top=[ps[1],ps[0],ps[2]],H=[110,150,80],M=["2","1","3"],C=["#c9d2e3","#ffd23f","#e7a86b"];
+    return `<section class="box" style="text-align:center">
+      <span class="cat">Final scores</span>
+      <h2 class="big" style="margin-top:12px">${ps[0]?esc(ps[0].n)+" wins!":"Game over"}</h2>
+      <div class="podium">${top.map((p,i)=>p?`<div><div class="nm">${esc(p.n)}</div><div class="sub">${score(p)}</div><div class="st" style="height:${H[i]}px;background:${C[i]}">${M[i]}</div></div>`:"<div></div>").join("")}</div>
+      <div style="text-align:left">${playerList(true)}</div>
+      <div class="row" style="justify-content:center">${mode==="host"?'<button class="pri" id="start">Play again</button>':'<p class="sub">Waiting for the host to start another round…</p>'}<button id="leave">Leave</button></div>
+    </section>`;
+  }
+  const rev=g.ph==="r",timeUp=!rev&&Date.now()-lt0>Q_MS;
+  const m=meP(),qk=g.id+":"+g.qi,myPts=m&&m.aq===qk?(m.lp||0):0;
+  return `<div class="grid2">
+    <section class="box">
+      <div class="qtop"><span class="cat">${esc(pz.c)}</span><span class="pill">Puzzle ${g.qi+1} of ${g.o.length}</span></div>
+      <div class="qtext">${esc(pz.q)}</div>
+      ${rev?"":`<div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i id="tbar"></i></div><b id="tsec" style="width:34px;text-align:right">20s</b></div>`}
+      <div class="opts">${pz.o.map((o,i)=>{
+        let cls=pick===i?"sel":"";
+        if(rev)cls=i===pz.a?"right":(pick===i?"wrong":"");
+        return `<button class="${cls}" data-a="${i}" ${rev||pick!==null||timeUp?"disabled":""}><b style="background:${LCOL[i]}">${LET[i]}</b>${esc(o)}</button>`}).join("")}</div>
+      ${rev?`<div class="why"><b>${pick===null?"No answer.":pick===pz.a?"Correct! +"+myPts:"Not quite."}</b> ${esc(pz.w)}</div>`:pick!==null?`<p class="sub" style="margin-top:14px">Locked in. Waiting for the others…</p>`:timeUp?`<p class="sub" style="margin-top:14px">Time's up!</p>`:""}
+    </section>
+    <section class="box"><h3>Scoreboard</h3>${playerList(true)}</section>
+  </div>`;
+}
+function art(){return `<svg viewBox="0 0 320 260" role="img" aria-label="Puzzle pieces and a lightbulb" style="width:100%;height:auto">
+  <circle cx="160" cy="130" r="118" fill="#2d5bff" stroke="currentColor" stroke-width="4"/>
+  <g stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round">
+    <path d="M70 95h40a14 14 0 1 1 24 0h36v36a14 14 0 1 0 0 24v36h-36a14 14 0 1 1-24 0H70v-36a14 14 0 1 0 0-24z" fill="#ffd23f" transform="rotate(-10 120 140)"/>
+    <path d="M178 120h30a12 12 0 1 1 20 0h30v30a12 12 0 1 0 0 20v30h-80z" fill="#e2402c" transform="rotate(12 218 160)"/>
+    <path d="M196 40a30 30 0 0 1 22 50v14h-34V90a30 30 0 0 1 12-50z" fill="#fffdf5"/>
+    <path d="M186 112h30v12h-30z" fill="#c9d2e3"/>
+  </g>
+  <g stroke="#fffdf5" stroke-width="4" stroke-linecap="round"><path d="M201 18v-10M236 34l8-7M166 34l-8-7M248 66h10M154 66h-10"/></g>
+  <text x="116" y="152" font-family="Rubik" font-weight="800" font-size="40" fill="#1b1b1b" text-anchor="middle" transform="rotate(-10 120 140)">?</text>
+</svg>`}
+function render(){
+  const st=$("status");
+  if(st)st.textContent=!mode?"Not in a room":netNote?"Solo mode":"Room "+code+" · "+S.players.length+" playing";
+  if(!mode&&$("jf")&&last!=="")return;
+  const html=view();
+  if(html===last)return;
+  const f=document.activeElement&&document.activeElement.id;
+  last=html;$("app").innerHTML=html;
+  if(f&&$(f)&&f!=="nm"&&f!=="cd"&&f!=="lnk")$(f).focus();
+  const t=$("tbar");if(t)t.style.width=(Math.max(0,1-(Date.now()-lt0)/Q_MS)*100)+"%";
+}
+
+function ready(){
+  name=name.trim().slice(0,16);
+  if(!name){errMsg="Pick a name first.";last="";render();return false}
+  if(code.length<3){errMsg="Room code needs at least 3 letters or numbers.";last="";render();return false}
+  try{localStorage.setItem("bb-name",name)}catch(_){}
+  return true;
+}
+document.addEventListener("input",e=>{
+  if(e.target.id==="nm")name=e.target.value;
+  if(e.target.id==="cd"){code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");e.target.value=code}
+});
+document.addEventListener("submit",e=>{if(e.target.id!=="jf")return;e.preventDefault();if(!busy&&ready())join()});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="host"){if(!busy&&ready())host()}
+  else if(b.id==="start")startGame();
+  else if(b.id==="leave")leave("");
+  else if(b.id==="copy"){const v=$("lnk").value;navigator.clipboard?.writeText(v).then(()=>{b.textContent="Copied!"},()=>{$("lnk").select()})}
+  else if(b.dataset.a!==undefined)answer(+b.dataset.a);
+});
+document.addEventListener("keydown",e=>{
+  const i="abcd1234".indexOf(e.key.toLowerCase());
+  if(i>=0&&mode&&!/INPUT/.test(e.target.tagName))answer(i%4);
+});
+addEventListener("beforeunload",()=>{try{peer&&peer.destroy()}catch(e){}});
+last="";render();setInterval(tick,200);
+}
+</script>
+</body>
+</html>
