@@ -4,9 +4,9 @@
 
 Play: https://anasxlviii.github.io/snooker3d/
 
-## Brain Brawl
+## Brain Brawl: Tomb Escape
 
-A brain-teaser game for two or more. **Two Minds** is co-op: each player sees only half of every puzzle (codebooks, wire manuals, mirrored grids, split clues) and you solve it by talking. **Brain Battle** is a speed quiz. Both have solo modes.
+A 3D co-op escape room for two. Each player is locked in a different chamber of an ancient tomb and holds clues the other one needs: a papyrus cipher, a hieroglyph tablet, a letter-lock chest, a dial-lock box, turning stone tiles, and a hatch for passing items through the wall. Codes change every game. There's also a solo mode where you can walk between both chambers, plus a quick brain-teaser quiz.
 
 Play: https://anasxlviii.github.io/snooker3d/brain-brawl/
 
