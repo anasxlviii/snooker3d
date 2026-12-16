@@ -6,6 +6,6 @@ Play: https://anasxlviii.github.io/snooker3d/
 
 ## Brain Brawl
 
-A multiplayer brain-teaser party game: one person hosts, friends join with a room code, and everyone races through the same riddles and logic puzzles.
+A brain-teaser game for two or more. **Two Minds** is co-op: each player sees only half of every puzzle (codebooks, wire manuals, mirrored grids, split clues) and you solve it by talking. **Brain Battle** is a speed quiz. Both have solo modes.
 
 Play: https://anasxlviii.github.io/snooker3d/brain-brawl/

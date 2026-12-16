@@ -82,6 +82,45 @@ input{width:100%;font-size:18px;padding:12px 14px;border:3px solid var(--line);b
 .sub{color:var(--mute);font-size:15px}
 </style>
 
+<style>
+.modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media(max-width:520px){.modes{grid-template-columns:minmax(0,1fr)}}
+.modes button{text-align:left;display:block;padding:14px 16px}
+.modes button span{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.modes button.on{background:var(--acc);color:#fff}.modes button.on span{color:#e6ecff}
+.solo{margin-top:18px}
+.solo h3{font-size:20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.panel{border:3px solid var(--line);border-radius:20px;padding:16px;background:var(--card)}
+.role{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;border:2px solid var(--line);border-radius:99px;padding:4px 12px;color:#1b1b1b}
+.eyes{background:#7fd1ff}.hands{background:#ffb27a}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 12px}
+.hearts{display:flex;gap:4px}.hearts svg{width:22px;height:22px}
+.codebook{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.codebook div{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:15px}
+.codebook b{display:block;font-size:26px;line-height:1.1}
+.lock{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.lock span{width:58px;height:66px;border:3px solid var(--line);border-radius:14px;display:grid;place-items:center;font-size:32px;background:#1b1b1b;color:#ffd23f}
+.rules{margin:0;padding-left:22px}.rules li{margin:6px 0}
+.wires{display:grid;gap:10px}
+.wires button{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:52px}
+.wires i{flex:1;height:14px;border-radius:99px;border:2px solid var(--line)}
+.seq{display:flex;gap:10px;flex-wrap:wrap}
+.seq span{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800;color:#1b1b1b}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pads button{min-height:72px;font-size:18px;color:#1b1b1b}
+.prog{display:flex;gap:6px;margin:12px 0 0}.prog i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.cells{display:grid;grid-template-columns:repeat(4,52px);gap:6px;justify-content:center}
+.cells span,.cells button{width:52px;height:52px;border-radius:10px;border:3px solid var(--line);padding:0;min-height:0;box-shadow:none;background:var(--card)}
+.cells .lit{background:#ffd23f}
+.clues{margin:0;padding-left:20px}.clues li{margin:6px 0}
+.msg{margin-top:12px;font-weight:700}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--ok)}
+.res{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;text-align:left}
+.res li{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.res b{margin-left:auto}
+</style>
 <script src="peerjs.min.js"></script>
 <script>
 {
@@ -131,24 +170,68 @@ const P=[
 {c:"Numbers",q:"If 4 people shake hands with each other once, how many handshakes is that?",o:["4","6","8","12"],a:1,w:"Each pair shakes once: 4 × 3 ÷ 2 = 6."},
 {c:"Logic",q:"A box has 10 red and 10 blue socks. In the dark, how many must you take to be sure of a matching pair?",o:["2","3","11","20"],a:1,w:"With only two colours, the third sock must match one of the first two."}
 ];
-const ROUNDS=8,Q_MS=20000,R_MS=6000,PREFIX="brainbrawl-v1-";
+const ROUNDS=8,Q_MS=20000,R_MS=6000,C_MS=90000,C_PAUSE=2600,HEARTS=3,PREFIX="brainbrawl-v1-";
 const COLORS=["#2d5bff","#e2402c","#14a05a","#ff8a00","#8a3ffc","#00a3b4","#d62f86","#5c6b00"];
 const LET=["A","B","C","D"],LCOL=["#2d5bff","#e2402c","#14a05a","#ff8a00"];
+
+// ---------- Two Minds (co-op) content ----------
+const SYM=["★","●","▲","■","◆","✚","✖","◐"];
+const WCOL={red:"#e2402c",blue:"#2d5bff",yellow:"#ffd23f",white:"#ffffff",black:"#1b1b1b"};
+const WRULES=["If there are no red wires, cut the 2nd wire.","Otherwise, if the last wire is white, cut the last wire.","Otherwise, if there's more than one blue wire, cut the last blue wire.","Otherwise, if there's exactly one yellow wire, cut the 1st wire.","Otherwise, cut the 3rd wire."];
+const PADS=[["Red","#e2402c"],["Blue","#5b82ff"],["Green","#2fbf71"],["Yellow","#ffd23f"]];
+const RID=[
+{q:"Who has the cat?",o:["Ana","Ben","Cleo"],a:2,A:["Ana, Ben and Cleo each have one pet: a cat, a dog or a fish.","Ana is allergic to fur."],B:["Ben's pet barks."]},
+{q:"What's the 3-digit safe code?",o:["321","312","330","123"],a:0,A:["The three digits add up to 6.","No digit is repeated."],B:["The first digit is 3.","The code is an odd number."]},
+{q:"Four houses in a row: red, blue, green, yellow. Which colour is house 3?",o:["Red","Blue","Green","Yellow"],a:3,A:["The red house is at one end of the row.","The blue house is right next to the red one."],B:["The green house is house number 4."]},
+{q:"Mia, Noah and Zoe ran a race. Who won?",o:["Mia","Noah","Zoe"],a:0,A:["Mia finished ahead of Noah."],B:["Noah finished ahead of Zoe."]},
+{q:"What's the secret number?",o:["27","72","45","36"],a:0,A:["It's a two-digit number divisible by 9.","It's less than 50."],B:["Its two digits differ by exactly 5."]},
+{q:"Sam, Lia and Kai each drink tea, coffee or juice. Who drinks coffee?",o:["Sam","Lia","Kai"],a:2,A:["Sam never drinks anything hot."],B:["Lia can't stand coffee."]},
+{q:"Which day is the surprise party?",o:["Monday","Wednesday","Thursday","Saturday"],a:1,A:["It's not on a weekend.","It's after Tuesday."],B:["It's before Thursday."]},
+{q:"Three boxes: red, blue and green. Which one holds the key?",o:["Red","Blue","Green"],a:2,A:["The key is not in the red box."],B:["The blue box is empty."]},
+{q:"Who is the oldest?",o:["Eva","Hugo","Iris"],a:1,A:["Eva is older than Iris."],B:["Hugo is older than Eva."]},
+{q:"Which drawer has the map?",o:["Top","Middle","Bottom"],a:1,A:["The map isn't in the bottom drawer."],B:["The top drawer only has socks."]}
+];
+const KNAME={lock:"Symbol lock",wires:"Wire puzzle",simon:"Colour sequence",grid:"Mirror grid",riddle:"Split riddle"};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Math.floor(Math.random()*n);
+function wireAnswer(w){
+  const n=w.length,cnt=c=>w.filter(x=>x===c).length;
+  if(!cnt("red"))return 1;
+  if(w[n-1]==="white")return n-1;
+  if(cnt("blue")>1)return w.lastIndexOf("blue");
+  if(cnt("yellow")===1)return 0;
+  return 2;
+}
+function makePuzzle(k,used){
+  if(k==="lock"){const d=shuffle([...Array(10).keys()]).slice(0,8);const book=SYM.map((s,i)=>[s,d[i]]);const show=[0,1,2,3].map(()=>rnd(8));return{k,book,show,ans:show.map(i=>d[i]).join("")}}
+  if(k==="wires"){const cs=Object.keys(WCOL),n=4+rnd(3);const w=Array.from({length:n},()=>cs[rnd(cs.length)]);return{k,w,ans:wireAnswer(w)}}
+  if(k==="simon"){const seq=Array.from({length:6},()=>rnd(4));return{k,seq,ans:seq}}
+  if(k==="grid"){const on=Array(16).fill(0);shuffle([...Array(16).keys()]).slice(0,6).forEach(i=>on[i]=1);return{k,on,ans:on}}
+  let r;do r=rnd(RID.length);while(used.has(r)&&used.size<RID.length);used.add(r);return{k:"riddle",r,ans:RID[r].a};
+}
+function checkAns(pz,v){
+  if(pz.k==="lock")return String(v)===pz.ans;
+  if(pz.k==="wires"||pz.k==="riddle")return v===pz.ans;
+  if(pz.k==="simon"||pz.k==="grid")return Array.isArray(v)&&v.length===pz.ans.length&&v.every((x,i)=>+x===pz.ans[i]);
+  return false;
+}
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const clean=s=>String(s??"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,16)||"Player";
 
-let mode=null;            // null (not joined) | "host" | "guest"
+let mode=null;            // null | "host" | "guest"
+let solo=false;           // offline single-player
 let busy=false,errMsg="",netNote="";
-let peer=null,conn=null;  // guest: conn to host
-const conns=new Map();    // host: peerId -> DataConnection
+let peer=null,conn=null;
+const conns=new Map();
 let myId="host";
-let S={players:[],g:null};// host-authoritative state (guests receive copies)
+let S={players:[],g:null,m:"coop",c:null};
 let name="",code="";
-let hs=0;                 // host: local time current phase began
-let lk="",lt0=0,pick=null;
+let hs=0,lk="",lt0=0,pick=null;
+// co-op local input
+let ck="",lockVal="",simonIn=[],gridIn=Array(16).fill(0);
 try{name=localStorage.getItem("bb-name")||""}catch(e){}
 code=Math.random().toString(36).slice(2,6).toUpperCase();
 try{const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g,"");if(h)code=h}catch(e){}
@@ -159,7 +242,7 @@ function broadcast(){
   for(const c of conns.values()){try{if(c.open)c.send(msg)}catch(e){}}
   render();
 }
-function hostPlayer(id){return S.players.find(p=>p.id===id)}
+const hostPlayer=id=>S.players.find(p=>p.id===id);
 function hostHandle(id,d){
   if(!d||typeof d!=="object")return;
   if(d.t==="hello"){
@@ -168,35 +251,57 @@ function hostHandle(id,d){
     p.n=clean(d.n);
     if(S.g&&p.g!==S.g.id){p.g=S.g.id;p.sc=0;p.aq=null;p.lp=0}
     broadcast();
-  }else if(d.t==="ans"){hostAnswer(id,d.i,d.el)}
+  }else if(d.t==="ans")hostAnswer(id,d.i,d.el);
+  else if(d.t==="co")coAnswer(id,d.i,d.v);
 }
 function hostAnswer(id,i,el){
   const g=S.g,p=hostPlayer(id);
   if(!g||!p||g.ph!=="q"||!Number.isInteger(i)||i<0||i>3)return;
   const key=g.id+":"+g.qi;if(p.aq===key)return;
-  const sinceStart=Date.now()-hs;
-  el=Number.isFinite(el)?Math.max(0,Math.min(el,sinceStart+1500)):sinceStart;
+  const since=Date.now()-hs;
+  el=Number.isFinite(el)?Math.max(0,Math.min(el,since+1500)):since;
   if(el>Q_MS+1500)return;
-  const ok=i===P[g.o[g.qi]].a;
-  const pts=ok?500+Math.round(500*Math.max(0,1-el/Q_MS)):0;
-  p.aq=key;p.sc+=pts;p.lp=pts;
-  broadcast();
+  const ok=i===P[g.o[g.qi]].a,pts=ok?500+Math.round(500*Math.max(0,1-el/Q_MS)):0;
+  p.aq=key;p.sc+=pts;p.lp=pts;broadcast();
 }
 function startGame(){
   if(mode!=="host")return;
-  const idx=[...P.keys()];
-  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
-  const id=Date.now().toString(36);
-  S.g={id,o:idx.slice(0,ROUNDS),qi:0,ph:"q"};
+  const idx=shuffle([...P.keys()]),id=Date.now().toString(36);
+  S.c=null;S.g={id,o:idx.slice(0,ROUNDS),qi:0,ph:"q"};
   for(const p of S.players){p.g=id;p.sc=0;p.aq=null;p.lp=0}
   hs=Date.now();broadcast();
 }
+function startCoop(){
+  if(mode!=="host")return;
+  const ids=S.players.slice(0,2).map(p=>p.id);
+  if(ids.length<2&&!solo)return;
+  if(ids.length<2)ids.push(ids[0]);
+  const used=new Set(),kinds=shuffle(["lock","wires","simon","grid","riddle","riddle"]);
+  S.g=null;
+  S.c={id:Date.now().toString(36),p:ids,list:kinds.map(k=>makePuzzle(k,used)),i:0,h:HEARTS,ph:"play",res:[],msg:"",mid:0};
+  hs=Date.now();broadcast();
+}
+function coAnswer(id,i,v){
+  const c=S.c;if(!c||c.ph!=="play"||i!==c.i)return;
+  if(!solo&&id!==c.p[c.i%2])return;
+  const pz=c.list[c.i];
+  if(checkAns(pz,v)){c.res[c.i]=Math.max(0,Math.round((C_MS-(Date.now()-hs))/1000));c.ph="ok";c.msg="Solved!";hs=Date.now()}
+  else{c.h--;c.mid++;c.msg=c.h>0?"Wrong! You lost a heart.":"Out of hearts…";if(c.h<=0){c.ph="end";c.win=false}}
+  broadcast();
+}
 function hostTick(){
-  const g=S.g;if(!g)return;
-  const now=Date.now(),el=now-hs,key=g.id+":"+g.qi;
-  const all=S.players.length>0&&S.players.every(p=>p.aq===key);
-  if(g.ph==="q"&&(el>Q_MS+800||(all&&el>1200))){g.ph="r";hs=now;broadcast()}
-  else if(g.ph==="r"&&el>R_MS){if(g.qi+1<g.o.length){g.qi++;g.ph="q"}else g.ph="end";hs=now;broadcast()}
+  const now=Date.now(),el=now-hs;
+  const g=S.g;
+  if(g){
+    const key=g.id+":"+g.qi,all=S.players.length>0&&S.players.every(p=>p.aq===key);
+    if(g.ph==="q"&&(el>Q_MS+800||(all&&el>1200))){g.ph="r";hs=now;broadcast()}
+    else if(g.ph==="r"&&el>R_MS){if(g.qi+1<g.o.length){g.qi++;g.ph="q"}else g.ph="end";hs=now;broadcast()}
+  }
+  const c=S.c;
+  if(c){
+    if(c.ph==="play"&&el>C_MS){c.h--;c.res[c.i]=0;c.mid++;c.msg="Time's up! You lost a heart.";if(c.h<=0){c.ph="end";c.win=false}else c.ph="fail";hs=now;broadcast()}
+    else if((c.ph==="ok"||c.ph==="fail")&&el>C_PAUSE){if(c.i+1<c.list.length){c.i++;c.ph="play";c.msg=""}else{c.ph="end";c.win=true}hs=now;broadcast()}
+  }
 }
 
 // ---------- networking ----------
@@ -209,30 +314,34 @@ function newPeer(id){
     pr.on("error",e=>{clearTimeout(t);rej(e)});
   });
 }
+function goSolo(m){
+  if(!ready())return;
+  solo=true;mode="host";myId="host";netNote="";
+  S={players:[{id:"host",n:clean(name),sc:0,aq:null,lp:0,g:null}],g:null,m,c:null};
+  m==="coop"?startCoop():startGame();
+}
 async function host(){
   busy=true;errMsg="";last="";render();
-  S={players:[{id:"host",n:clean(name),sc:0,aq:null,lp:0,g:null}],g:null};myId="host";
+  solo=false;S={players:[{id:"host",n:clean(name),sc:0,aq:null,lp:0,g:null}],g:null,m:"coop",c:null};myId="host";
   try{
-    peer=await newPeer(PREFIX+code);
-    netNote="";
+    peer=await newPeer(PREFIX+code);netNote="";
     peer.on("connection",c=>{
       c.on("open",()=>{conns.set(c.peer,c);try{c.send({t:"state",S})}catch(e){}});
       c.on("data",d=>hostHandle(c.peer,d));
-      const drop=()=>{conns.delete(c.peer);S.players=S.players.filter(p=>p.id!==c.peer);broadcast()};
+      const drop=()=>{conns.delete(c.peer);S.players=S.players.filter(p=>p.id!==c.peer);if(S.c&&S.c.p.includes(c.peer))S.c=null;broadcast()};
       c.on("close",drop);c.on("error",drop);
     });
     peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
   }catch(e){
     if(e&&e.type==="unavailable-id"){busy=false;errMsg="Room "+code+" is already taken. Join it, or pick another code.";last="";render();return}
-    peer=null;netNote="Couldn't reach the matchmaking server, so this is a solo game.";
+    peer=null;netNote="Couldn't reach the matchmaking server, so friends can't join right now.";
   }
   busy=false;mode="host";setHash();last="";render();
 }
 async function join(){
   busy=true;errMsg="";last="";render();
   try{
-    peer=await newPeer(null);
-    myId=peer.id;
+    peer=await newPeer(null);myId=peer.id;
     await new Promise((res,rej)=>{
       const c=peer.connect(PREFIX+code,{reliable:true});
       const t=setTimeout(()=>rej(new Error("noroom")),10000);
@@ -242,7 +351,7 @@ async function join(){
     conn.on("data",d=>{if(d&&d.t==="state"&&d.S&&Array.isArray(d.S.players)){S=d.S;render()}});
     conn.on("close",()=>leave("The host left the game."));
     conn.send({t:"hello",n:clean(name)});
-    mode="guest";setHash();
+    mode="guest";solo=false;setHash();
   }catch(e){
     try{peer&&peer.destroy()}catch(_){}peer=null;conn=null;
     errMsg=e&&e.message==="noroom"?"No game found with code "+code+". Check the code, or host one.":"Couldn't connect. Check your internet and try again.";
@@ -252,7 +361,7 @@ async function join(){
 function leave(msg){
   try{conn&&conn.close()}catch(e){}
   try{peer&&peer.destroy()}catch(e){}
-  peer=null;conn=null;conns.clear();mode=null;S={players:[],g:null};lk="";pick=null;
+  peer=null;conn=null;conns.clear();mode=null;solo=false;S={players:[],g:null,m:"coop",c:null};lk="";ck="";pick=null;
   errMsg=msg||"";last="";render();
 }
 function setHash(){try{history.replaceState(null,"","#"+code)}catch(e){}}
@@ -261,12 +370,18 @@ function setHash(){try{history.replaceState(null,"","#"+code)}catch(e){}}
 function tick(){
   if(!mode)return;
   if(mode==="host")hostTick();
-  const g=S.g,now=Date.now();
+  const now=Date.now(),g=S.g,c=S.c;
   if(g){
     const key=g.id+":"+g.qi+":"+g.ph;
     if(key!==lk){if(!lk.startsWith(g.id+":"+g.qi+":"))pick=null;lk=key;lt0=now}
     const bar=$("tbar");
     if(bar&&g.ph==="q"){const left=Math.max(0,1-(now-lt0)/Q_MS);bar.style.width=(left*100).toFixed(1)+"%";const t=$("tsec");if(t)t.textContent=Math.ceil(left*Q_MS/1000)+"s"}
+  }else if(c){
+    const key=c.id+":"+c.i+":"+c.ph;
+    if(key!==lk){if(!lk.startsWith(c.id+":"+c.i+":")){lockVal="";simonIn=[];gridIn=Array(16).fill(0)}lk=key;lt0=now}
+    if(c.mid!==ck.mid){if(ck.mid!==undefined&&ck.k===c.id+":"+c.i){simonIn=[]}ck={mid:c.mid,k:c.id+":"+c.i}}
+    const bar=$("tbar");
+    if(bar&&c.ph==="play"){const left=Math.max(0,1-(now-lt0)/C_MS);bar.style.width=(left*100).toFixed(1)+"%";const t=$("tsec");if(t)t.textContent=Math.ceil(left*C_MS/1000)+"s"}
   }else lk="";
   render();
 }
@@ -277,24 +392,30 @@ function answer(i){
   if(mode==="host")hostAnswer("host",i,el);
   else{try{conn.send({t:"ans",i,el})}catch(e){}render()}
 }
+function coSend(v){
+  const c=S.c;if(!c||c.ph!=="play")return;
+  if(mode==="host")coAnswer(myId,c.i,v);
+  else{try{conn.send({t:"co",i:c.i,v})}catch(e){}}
+}
 
 // ---------- rendering ----------
 let last="";
 const meP=()=>S.players.find(p=>p.id===myId);
+const nameOf=id=>{const p=S.players.find(x=>x.id===id);return p?p.n:"Partner"};
 const colorFor=p=>COLORS[hash(p.id)%COLORS.length];
 const score=p=>Number.isFinite(p.sc)?Math.max(0,Math.round(p.sc)):0;
+const heartSvg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${on?"#e2402c":"none"}" stroke="currentColor" stroke-width="2"/></svg>`;
 function playerList(sorted){
   const g=S.g;let ps=S.players;
   if(sorted)ps=[...ps].sort((a,b)=>score(b)-score(a));
   const qk=g?g.id+":"+g.qi:"",live=g&&g.ph==="q";
-  return `<ul class="players">${ps.map(p=>`<li><span class="av" style="background:${colorFor(p)}">${esc(String(p.n||"?").slice(0,1).toUpperCase())}</span><span>${esc(p.n)}</span>${p.id===myId?'<span class="you">you</span>':""}${p.id==="host"?'<span class="sub">host</span>':""}${live?`<span class="dot" title="${p.aq===qk?"Answered":"Thinking"}" style="margin-left:auto;background:${p.aq===qk?"var(--ok)":"transparent"}"></span>`:""}${sorted?`<span class="pts"${live?' style="margin-left:8px"':""}>${score(p)}</span>`:""}</li>`).join("")}</ul>`;
+  return `<ul class="players">${ps.map(p=>`<li><span class="av" style="background:${colorFor(p)}">${esc(String(p.n||"?").slice(0,1).toUpperCase())}</span><span>${esc(p.n)}</span>${p.id===myId?'<span class="you">you</span>':""}${p.id==="host"&&!solo?'<span class="sub">host</span>':""}${live?`<span class="dot" title="${p.aq===qk?"Answered":"Thinking"}" style="margin-left:auto;background:${p.aq===qk?"var(--ok)":"transparent"}"></span>`:""}${sorted?`<span class="pts"${live?' style="margin-left:8px"':""}>${score(p)}</span>`:""}</li>`).join("")}</ul>`;
 }
-function view(){
-  if(!mode) return `
+function landing(){return `
   <section class="box hero">
     <div>
-      <h1>Brain teasers, head to head</h1>
-      <p>Riddles, number patterns and logic traps. One person hosts, friends join with the room code, and everyone races through the same puzzles. Right and fast scores up to 1,000 points.</p>
+      <h1>Brain teasers, better together</h1>
+      <p>Solve puzzles as a team where each of you only sees half the clues, or go head to head in a speed quiz.</p>
       <form id="jf">
         <label for="nm">Your name</label>
         <input id="nm" maxlength="16" autocomplete="nickname" value="${esc(name)}" placeholder="e.g. Lucía">
@@ -302,36 +423,49 @@ function view(){
         <input id="cd" maxlength="8" autocapitalize="characters" value="${esc(code)}">
         <div class="row"><button class="pri" type="button" id="host" ${busy?"disabled":""}>${busy?"Connecting…":"Host a game"}</button><button type="submit" ${busy?"disabled":""}>Join game</button></div>
         ${errMsg?`<div class="err">${esc(errMsg)}</div>`:""}
-        <div class="note">Hosting? Send friends this page's link and your room code. No accounts needed.</div>
+        <div class="note">Hosting? Send the link and room code to the other person. No accounts needed.</div>
       </form>
     </div>
     ${art()}
-  </section>`;
-  const g=S.g;
-  if(!g){
-    const link=location.href.split("#")[0]+"#"+code;
-    return `
+  </section>
+  <section class="box solo">
+    <h3>Just you</h3>
+    <p class="sub">Try things out on your own first.</p>
+    <div class="modes">
+      <button id="solo-coop"><b>Two Minds practice</b><span>The co-op puzzles, with both players' screens shown side by side.</span></button>
+      <button id="solo-quiz"><b>Quiz solo</b><span>${ROUNDS} brain teasers against the clock.</span></button>
+    </div>
+  </section>`}
+function lobby(){
+  const link=location.href.split("#")[0]+"#"+code,n=S.players.length,isH=mode==="host",coop=S.m==="coop";
+  return `
   <div class="grid2">
     <section class="box">
       <span class="cat">Room ${esc(code)}</span>
-      <h2 style="font-size:clamp(30px,5vw,44px);margin-top:14px">Waiting for the brains</h2>
-      <p class="sub">${netNote?esc(netNote):mode==="host"?"Send this link to your friends. They'll land in your room.":"You're in! Waiting for the host to start."} ${ROUNDS} puzzles, ${Q_MS/1000} seconds each.</p>
-      ${mode==="host"&&!netNote?`<div class="row" style="margin-top:8px"><input id="lnk" readonly value="${esc(link)}" style="flex:1;font-size:15px"><button id="copy">Copy link</button></div>`:""}
-      <div class="row">${mode==="host"?'<button class="pri" id="start">Start game</button>':""}<button id="leave">Leave</button></div>
+      <h2 style="font-size:clamp(30px,5vw,44px);margin-top:14px">${n<2?"Waiting for your partner":"Ready when you are"}</h2>
+      <p class="sub">${netNote?esc(netNote):isH?"Send this link to the other person. They'll land in your room.":"You're in! The host picks the game."}</p>
+      ${isH&&!netNote?`<div class="row" style="margin-top:8px"><input id="lnk" readonly value="${esc(link)}" style="flex:1;font-size:15px"><button id="copy">Copy link</button></div>`:""}
+      <div class="modes">
+        <button id="m-coop" class="${coop?"on":""}" ${isH?"":"disabled"}><b>Two Minds</b><span>Co-op for 2. Each of you sees half of every puzzle.</span></button>
+        <button id="m-quiz" class="${coop?"":"on"}" ${isH?"":"disabled"}><b>Brain Battle</b><span>Speed quiz, 2 or more players, everyone for themselves.</span></button>
+      </div>
+      <div class="row">${isH?`<button class="pri" id="go" ${coop&&n<2?"disabled":""}>${coop&&n<2?"Needs 2 players":"Start"}</button>`:""}<button id="leave">Leave</button></div>
+      ${isH&&coop&&n>2?'<p class="sub">Two Minds uses the first two players in the list.</p>':""}
     </section>
-    <section class="box"><h3>Players (${S.players.length})</h3>${playerList(false)}</section>
-  </div>`;}
-  const pz=P[g.o[g.qi]];
-  if(!pz)return "";
+    <section class="box"><h3>Players (${n})</h3>${playerList(false)}</section>
+  </div>`;
+}
+function quizView(){
+  const g=S.g,pz=P[g.o[g.qi]];if(!pz)return "";
   if(g.ph==="end"){
     const ps=[...S.players].sort((a,b)=>score(b)-score(a));
     const top=[ps[1],ps[0],ps[2]],H=[110,150,80],M=["2","1","3"],C=["#c9d2e3","#ffd23f","#e7a86b"];
     return `<section class="box" style="text-align:center">
       <span class="cat">Final scores</span>
-      <h2 class="big" style="margin-top:12px">${ps[0]?esc(ps[0].n)+" wins!":"Game over"}</h2>
-      <div class="podium">${top.map((p,i)=>p?`<div><div class="nm">${esc(p.n)}</div><div class="sub">${score(p)}</div><div class="st" style="height:${H[i]}px;background:${C[i]}">${M[i]}</div></div>`:"<div></div>").join("")}</div>
+      <h2 class="big" style="margin-top:12px">${solo?"You scored "+score(ps[0]):ps[0]?esc(ps[0].n)+" wins!":"Game over"}</h2>
+      ${solo?"":`<div class="podium">${top.map((p,i)=>p?`<div><div class="nm">${esc(p.n)}</div><div class="sub">${score(p)}</div><div class="st" style="height:${H[i]}px;background:${C[i]}">${M[i]}</div></div>`:"<div></div>").join("")}</div>`}
       <div style="text-align:left">${playerList(true)}</div>
-      <div class="row" style="justify-content:center">${mode==="host"?'<button class="pri" id="start">Play again</button>':'<p class="sub">Waiting for the host to start another round…</p>'}<button id="leave">Leave</button></div>
+      <div class="row" style="justify-content:center">${mode==="host"?'<button class="pri" id="again">Play again</button><button id="tolobby">'+(solo?"Main menu":"Back to lobby")+"</button>":'<p class="sub">Waiting for the host…</p><button id="leave">Leave</button>'}</div>
     </section>`;
   }
   const rev=g.ph==="r",timeUp=!rev&&Date.now()-lt0>Q_MS;
@@ -347,8 +481,55 @@ function view(){
         return `<button class="${cls}" data-a="${i}" ${rev||pick!==null||timeUp?"disabled":""}><b style="background:${LCOL[i]}">${LET[i]}</b>${esc(o)}</button>`}).join("")}</div>
       ${rev?`<div class="why"><b>${pick===null?"No answer.":pick===pz.a?"Correct! +"+myPts:"Not quite."}</b> ${esc(pz.w)}</div>`:pick!==null?`<p class="sub" style="margin-top:14px">Locked in. Waiting for the others…</p>`:timeUp?`<p class="sub" style="margin-top:14px">Time's up!</p>`:""}
     </section>
-    <section class="box"><h3>Scoreboard</h3>${playerList(true)}</section>
+    <section class="box"><h3>${solo?"Score":"Scoreboard"}</h3>${playerList(true)}</section>
   </div>`;
+}
+// --- co-op panels ---
+function eyesPanel(pz){
+  if(pz.k==="lock")return `<p class="hint">Your partner sees four symbols on a lock. Tell them which digit each one stands for.</p><div class="codebook">${pz.book.map(([s,d])=>`<div><b>${s}</b>= ${d}</div>`).join("")}</div>`;
+  if(pz.k==="wires")return `<p class="hint">Your partner sees the wires; you have the manual. Go through the rules in order and stop at the first one that fits.</p><ol class="rules">${WRULES.map(r=>`<li>${r}</li>`).join("")}</ol>`;
+  if(pz.k==="simon")return `<p class="hint">Read this colour sequence to your partner, in order.</p><div class="seq">${pz.seq.map((c,i)=>`<span style="background:${PADS[c][1]}">${i+1}</span>`).join("")}</div>`;
+  if(pz.k==="grid")return `<p class="hint">Guide your partner to light up the same squares. Careful: your picture is mirrored left to right compared to their grid.</p><div class="cells">${[0,1,2,3].map(r=>[3,2,1,0].map(col=>`<span class="${pz.on[r*4+col]?"lit":""}"></span>`).join("")).join("")}</div>`;
+  const R=RID[pz.r];return `<p class="hint">Your partner has the question and the answers. Here are your clues:</p><ul class="clues">${R.A.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+function handsPanel(pz,live){
+  const dis=live?"":"disabled";
+  if(pz.k==="lock")return `<p class="hint">Describe the symbols. Your partner has the codebook. Enter the 4-digit code.</p><div class="lock">${pz.show.map(i=>`<span>${SYM[i]}</span>`).join("")}</div><div class="row"><input id="lockin" inputmode="numeric" maxlength="4" placeholder="····" style="flex:1;letter-spacing:.3em;font-size:22px" ${dis}><button class="pri" id="lockgo" ${dis}>Open</button></div>`;
+  if(pz.k==="wires")return `<p class="hint">Describe the wires from top to bottom. Your partner knows which one to cut. Tap a wire to cut it.</p><div class="wires">${pz.w.map((c,i)=>`<button data-w="${i}" ${dis}><b>${i+1}</b><i style="background:${WCOL[c]}"></i></button>`).join("")}</div>`;
+  if(pz.k==="simon")return `<p class="hint">Your partner sees a colour sequence. Press the pads in the order they call out. A mistake costs a heart.</p><div class="pads">${PADS.map(([n,c],i)=>`<button data-p="${i}" style="background:${c}" ${dis}>${n}</button>`).join("")}</div><div class="prog">${pz.seq.map((_,i)=>`<i style="background:${i<simonIn.length?"var(--ink)":"transparent"}"></i>`).join("")}</div>`;
+  if(pz.k==="grid")return `<p class="hint">Light up the squares your partner describes, then press Check.</p><div class="cells">${gridIn.map((v,i)=>`<button data-g="${i}" class="${v?"lit":""}" aria-label="Square ${i+1}" ${dis}></button>`).join("")}</div><div class="row" style="justify-content:center"><button class="pri" id="gridgo" ${dis}>Check</button></div>`;
+  const R=RID[pz.r];return `<div class="qtext" style="font-size:22px;margin:4px 0 8px">${esc(R.q)}</div><p class="hint">Your clue${R.B.length>1?"s":""} (your partner has more):</p><ul class="clues">${R.B.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="opts">${R.o.map((o,i)=>`<button data-r="${i}" ${dis}><b style="background:${LCOL[i]}">${LET[i]}</b>${esc(o)}</button>`).join("")}</div>`;
+}
+function coopView(){
+  const c=S.c;
+  const hearts=`<div class="hearts" aria-label="${c.h} hearts left">${[0,1,2].map(i=>heartSvg(i<c.h)).join("")}</div>`;
+  if(c.ph==="end"){
+    const tot=c.res.reduce((a,b)=>a+(b||0),0)*10+(c.win?c.h*500:0);
+    return `<section class="box" style="text-align:center">
+      <span class="cat">Two Minds</span>
+      <h2 class="big" style="margin-top:12px">${c.win?(solo?"All puzzles solved!":"You did it together!"):"So close!"}</h2>
+      <p class="sub">${c.win?"Team score "+tot+" · "+c.h+" heart"+(c.h===1?"":"s")+" left":"You ran out of hearts on puzzle "+(c.i+1)+" of "+c.list.length+"."}</p>
+      <ul class="res">${c.list.map((pz,i)=>`<li><span class="role ${i%2?"hands":"eyes"}" style="font-size:13px">${i+1}</span>${KNAME[pz.k]}<b>${i<c.res.length?(c.res[i]?c.res[i]+"s left":"failed"):"—"}</b></li>`).join("")}</ul>
+      <div class="row" style="justify-content:center">${mode==="host"?'<button class="pri" id="again">Play again</button><button id="tolobby">'+(solo?"Main menu":"Back to lobby")+"</button>":'<p class="sub">Waiting for the host…</p><button id="leave">Leave</button>'}</div>
+    </section>`;
+  }
+  const pz=c.list[c.i],handsId=c.p[c.i%2],amHands=solo||handsId===myId,live=c.ph==="play";
+  const top=`<div class="qtop"><span class="cat">${KNAME[pz.k]}</span><span class="pill">Puzzle ${c.i+1} of ${c.list.length}</span>${hearts}</div>
+    ${live?`<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><div class="bar" style="flex:1"><i id="tbar"></i></div><b id="tsec" style="width:34px;text-align:right">90s</b></div>`:""}
+    ${c.msg?`<div class="msg ${c.ph==="ok"?"good":"bad"}">${esc(c.msg)}${c.ph!=="play"&&c.i+1<c.list.length?" Next puzzle coming up…":""}</div>`:""}`;
+  if(solo)return `<section class="box">${top}
+    <p class="sub" style="margin-top:10px">Practice mode: in a real game each of you only sees one of these panels, and you swap roles every puzzle.</p>
+    <div class="split"><div class="panel"><span class="role eyes">The Eyes</span>${eyesPanel(pz)}</div><div class="panel"><span class="role hands">The Hands</span>${handsPanel(pz,live)}</div></div></section>`;
+  const partner=nameOf(amHands?c.p[(c.i+1)%2]:handsId);
+  return `<section class="box">${top}
+    <div class="panel" style="margin-top:16px"><span class="role ${amHands?"hands":"eyes"}">You're the ${amHands?"Hands":"Eyes"}</span> <span class="sub">with ${esc(partner)} as the ${amHands?"Eyes":"Hands"}</span>
+    ${amHands?handsPanel(pz,live):eyesPanel(pz)}</div></section>`;
+}
+function view(){
+  if(!mode)return landing();
+  if(S.c)return coopView();
+  if(S.g)return quizView();
+  return lobby();
 }
 function art(){return `<svg viewBox="0 0 320 260" role="img" aria-label="Puzzle pieces and a lightbulb" style="width:100%;height:auto">
   <circle cx="160" cy="130" r="118" fill="#2d5bff" stroke="currentColor" stroke-width="4"/>
@@ -363,14 +544,15 @@ function art(){return `<svg viewBox="0 0 320 260" role="img" aria-label="Puzzle 
 </svg>`}
 function render(){
   const st=$("status");
-  if(st)st.textContent=!mode?"Not in a room":netNote?"Solo mode":"Room "+code+" · "+S.players.length+" playing";
+  if(st)st.textContent=!mode?"Not in a room":solo?"Solo":netNote?"Offline":"Room "+code+" · "+S.players.length+" here";
   if(!mode&&$("jf")&&last!=="")return;
   const html=view();
   if(html===last)return;
   const f=document.activeElement&&document.activeElement.id;
   last=html;$("app").innerHTML=html;
   if(f&&$(f)&&f!=="nm"&&f!=="cd"&&f!=="lnk")$(f).focus();
-  const t=$("tbar");if(t)t.style.width=(Math.max(0,1-(Date.now()-lt0)/Q_MS)*100)+"%";
+  const li=$("lockin");if(li)li.value=lockVal;
+  const t=$("tbar");if(t){const D=S.c?C_MS:Q_MS;t.style.width=(Math.max(0,1-(Date.now()-lt0)/D)*100)+"%"}
 }
 
 function ready(){
@@ -383,17 +565,37 @@ function ready(){
 document.addEventListener("input",e=>{
   if(e.target.id==="nm")name=e.target.value;
   if(e.target.id==="cd"){code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");e.target.value=code}
+  if(e.target.id==="lockin"){lockVal=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=lockVal}
 });
 document.addEventListener("submit",e=>{if(e.target.id!=="jf")return;e.preventDefault();if(!busy&&ready())join()});
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.id==="host"){if(!busy&&ready())host()}
-  else if(b.id==="start")startGame();
-  else if(b.id==="leave")leave("");
-  else if(b.id==="copy"){const v=$("lnk").value;navigator.clipboard?.writeText(v).then(()=>{b.textContent="Copied!"},()=>{$("lnk").select()})}
-  else if(b.dataset.a!==undefined)answer(+b.dataset.a);
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const id=b.id,d=b.dataset;
+  if(id==="host"){if(!busy&&ready())host()}
+  else if(id==="solo-coop")goSolo("coop");
+  else if(id==="solo-quiz")goSolo("quiz");
+  else if(id==="m-coop"||id==="m-quiz"){S.m=id==="m-coop"?"coop":"quiz";broadcast()}
+  else if(id==="go"||id==="again"){(S.m==="coop"||S.c)&&!(S.g)?startCoop():startGame()}
+  else if(id==="tolobby"){if(solo)leave("");else{S.g=null;S.c=null;broadcast()}}
+  else if(id==="leave")leave("");
+  else if(id==="copy"){const v=$("lnk").value;navigator.clipboard?.writeText(v).then(()=>{b.textContent="Copied!"},()=>{$("lnk").select()})}
+  else if(id==="lockgo"){if(lockVal.length===4){coSend(lockVal);lockVal="";const li=$("lockin");if(li)li.value=""}}
+  else if(id==="gridgo")coSend(gridIn.slice());
+  else if(d.w!==undefined)coSend(+d.w);
+  else if(d.r!==undefined)coSend(+d.r);
+  else if(d.g!==undefined){gridIn[+d.g]^=1;render()}
+  else if(d.p!==undefined){
+    const pz=S.c&&S.c.list[S.c.i];if(!pz)return;
+    simonIn.push(+d.p);
+    const n=simonIn.length;
+    if(simonIn[n-1]!==pz.seq[n-1]||n===pz.seq.length){const v=simonIn.slice();simonIn=[];coSend(v)}
+    render();
+  }
+  else if(d.a!==undefined)answer(+d.a);
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="lockin"){e.preventDefault();$("lockgo")?.click();return}
+  if(!S.g)return;
   const i="abcd1234".indexOf(e.key.toLowerCase());
   if(i>=0&&mode&&!/INPUT/.test(e.target.tagName))answer(i%4);
 });
