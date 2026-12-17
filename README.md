@@ -15,3 +15,9 @@ Play: https://anasxlviii.github.io/snooker3d/brain-brawl/
 Moroccan street marbles on bumpy dirt: **Lḥofra** (the hole) and **Lmthallat** (the triangle), flick or throw, CPU opponent and online play by room code.
 
 Play: https://anasxlviii.github.io/snooker3d/marbles/
+
+## Parchís 3D
+
+Spanish parchís with two dice (Parchisi STAR rules) for 2–4 players: CPU, same phone, or online rooms by code with voice chat.
+
+Play: https://anasxlviii.github.io/snooker3d/parchis/
